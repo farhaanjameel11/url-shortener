@@ -1,0 +1,5 @@
+build/
+.env
+*.pem
+deploy_key*
+.vscode/
