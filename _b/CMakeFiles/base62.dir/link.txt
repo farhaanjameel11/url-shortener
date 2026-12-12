@@ -1,0 +1,2 @@
+/usr/bin/ar qc libbase62.a CMakeFiles/base62.dir/src/base62.cpp.o
+/usr/bin/ranlib libbase62.a

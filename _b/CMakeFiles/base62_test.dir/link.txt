@@ -1,0 +1,1 @@
+/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/base62_test.dir/tests/base62_test.cpp.o -o base62_test  libbase62.a lib/libgtest_main.a lib/libgtest.a 
