@@ -1,0 +1,5 @@
+if(EXISTS "/home/farhaan/url-shortener/_b/base62_test[1]_tests.cmake")
+  include("/home/farhaan/url-shortener/_b/base62_test[1]_tests.cmake")
+else()
+  add_test(base62_test_NOT_BUILT base62_test_NOT_BUILT)
+endif()
