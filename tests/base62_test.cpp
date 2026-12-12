@@ -9,7 +9,7 @@ TEST(Base62, EncodesKnownValues) {
   EXPECT_EQ(base62::encode(9), "9");
   EXPECT_EQ(base62::encode(10), "A");
   EXPECT_EQ(base62::encode(61), "z");
-  EXPECT_EQ(base62::encode(62), "11");
+  EXPECT_EQ(base62::encode(62), "10");
 }
 
 TEST(Base62, DecodesKnownValues) {
