@@ -26,8 +26,60 @@ jobs:
       - name: Run unit tests
         run: ctest --test-dir build --output-on-failure
 
-  docker:
+  smoke-test:
     needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create .env for the test run
+        run: |
+          printf 'POSTGRES_USER=shortener\nPOSTGRES_PASSWORD=ci12345pass\nPOSTGRES_DB=shortener\nBASE_URL=http://localhost:8080\n' > .env
+
+      - name: Build and start the stack
+        run: docker compose up --build -d
+
+      - name: Wait for the app to be healthy
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8080/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "app did not become healthy"
+          exit 1
+
+      - name: Create a short link
+        run: |
+          RESPONSE=$(curl -fsS -X POST http://localhost:8080/shorten \
+            -H 'Content-Type: application/json' \
+            -d '{"url":"https://example.com/ci-smoke-test"}')
+          echo "$RESPONSE"
+          echo "$RESPONSE" | grep -q '"code":"1"'
+
+      - name: Check the redirect
+        run: |
+          curl -s -o /dev/null -D headers.txt http://localhost:8080/1
+          cat headers.txt
+          grep -q " 302 " headers.txt
+          grep -qi "^location: https://example.com/ci-smoke-test" headers.txt
+
+      - name: Unknown code returns 404
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/zzzz)" = "404"
+
+      - name: Show container logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v
+
+  docker:
+    needs: [test, smoke-test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
